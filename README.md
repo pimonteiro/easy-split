@@ -29,7 +29,7 @@ Build locally or pull from GitHub Container Registry (`ghcr.io/pimonteiro/easy-s
 
 ```bash
 docker build -t easy-split .
-docker run -p 8080:80 easy-split
+docker run -p 8080:8080 easy-split
 ```
 
 ## Verification

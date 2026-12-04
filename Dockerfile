@@ -5,12 +5,14 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY index.html tsconfig.json vite.config.ts ./
+COPY public ./public
 COPY src ./src
 RUN npm run build
 
-FROM nginx:alpine AS runtime
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
+FROM nginxinc/nginx-unprivileged:alpine AS runtime
+COPY --chown=101:101 nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=101:101 --from=builder /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+USER 101:101
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
