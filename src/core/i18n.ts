@@ -2,6 +2,8 @@ import type { Language, SettlementMode } from "./types.ts";
 
 export interface Translations {
   appSubtitle: string;
+  switchToDark: string;
+  switchToLight: string;
   loadExample: string;
   importBtn: string;
   exportBtn: string;
@@ -101,6 +103,8 @@ export interface Translations {
 
 const EN: Translations = {
   appSubtitle: "Fair splits from shared bills & itemized receipts",
+  switchToDark: "Switch to dark mode",
+  switchToLight: "Switch to light mode",
   loadExample: "Load Example",
   importBtn: "Import",
   exportBtn: "Export",
@@ -203,6 +207,8 @@ const EN: Translations = {
 
 const PT: Translations = {
   appSubtitle: "Divisões justas de despesas partilhadas e talões por item",
+  switchToDark: "Mudar para modo escuro",
+  switchToLight: "Mudar para modo claro",
   loadExample: "Carregar Exemplo",
   importBtn: "Importar",
   exportBtn: "Exportar",

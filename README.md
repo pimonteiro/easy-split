@@ -14,13 +14,22 @@ A simple, stateless expense-splitting web app for groups of friends. Enter share
 - **List & Matrix Views**: View transfers as simple `A → B` cards or as a `Paying → Receiving` matrix table.
 - **Exact Integer-Cent Math**: Avoids floating-point rounding drift; totals always balance to the exact cent.
 - **Stateless & Shareable**: Auto-saves the current draft in browser `localStorage`, supports JSON export/import, copy-ready chat summaries, and shareable URL hashes (`#s=...`).
-- **Bilingual (`EN` / `PT`)**: Full English and Portuguese UI and chat summaries.
+- **Bilingual (`EN` / `PT`) & Dark Mode**: Full English and Portuguese UI and chat summaries, plus light/dark theme toggle.
 
 ## Development
 
 ```bash
 npm install
 npm run dev
+```
+
+## Docker
+
+Build locally or pull from GitHub Container Registry (`ghcr.io/pimonteiro/easy-split:latest`):
+
+```bash
+docker build -t easy-split .
+docker run -p 8080:80 easy-split
 ```
 
 ## Verification

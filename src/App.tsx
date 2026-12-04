@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Download, Plus, Receipt, RotateCcw, Sparkles, Upload } from "lucide-react";
+import { Download, Moon, Plus, Receipt, RotateCcw, Sparkles, Sun, Upload } from "lucide-react";
 import { ExpenseList } from "./components/ExpenseList.tsx";
 import { FriendsPanel } from "./components/FriendsPanel.tsx";
 import { GeneralExpenseForm } from "./components/GeneralExpenseForm.tsx";
@@ -26,7 +26,21 @@ type ActiveEditor =
   | { mode: "new-itemized" }
   | { mode: "edit"; expense: Expense };
 
+type Theme = "light" | "dark";
+
 const LANG_STORAGE_KEY = "easy-split:lang:v1";
+const THEME_STORAGE_KEY = "easy-split:theme:v1";
+
+function detectDefaultTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // Ignore storage access errors.
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 function detectDefaultLanguage(): Language {
   if (typeof window === "undefined") return "en";
@@ -65,12 +79,26 @@ function getInitialSplit(): SplitInput {
 
 export function App() {
   const [split, setSplit] = useState<SplitInput>(getInitialSplit);
+  const [theme, setTheme] = useState<Theme>(detectDefaultTheme);
   const [editor, setEditor] = useState<ActiveEditor>({ mode: "none" });
   const [bannerError, setBannerError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const language: Language = split.language ?? "en";
   const t = useMemo(() => getTranslations(language), [language]);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    }
+    if (typeof window !== "undefined" && window.localStorage) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {
+        // Ignore storage access errors.
+      }
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.localStorage) {
@@ -202,16 +230,28 @@ export function App() {
   const hasFriends = split.participants.length > 0;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">easy-split</h1>
-            <p className="text-xs text-slate-500">{t.appSubtitle}</p>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              easy-split
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.appSubtitle}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
+              aria-label={theme === "dark" ? t.switchToLight : t.switchToDark}
+              title={theme === "dark" ? t.switchToLight : t.switchToDark}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
               {(["en", "pt"] as const).map((langOption) => (
                 <button
                   key={langOption}
@@ -219,8 +259,8 @@ export function App() {
                   onClick={() => handleChangeLanguage(langOption)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold uppercase transition ${
                     language === langOption
-                      ? "bg-white text-indigo-700 shadow-xs"
-                      : "text-slate-500 hover:text-slate-900"
+                      ? "bg-white text-indigo-700 shadow-xs dark:bg-slate-700 dark:text-indigo-300"
+                      : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
                   {langOption}
@@ -235,7 +275,7 @@ export function App() {
                 setEditor({ mode: "none" });
                 setBannerError(null);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-900/70 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-950"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {t.loadExample}
@@ -244,7 +284,7 @@ export function App() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <Upload className="h-3.5 w-3.5" />
               {t.importBtn}
@@ -260,7 +300,7 @@ export function App() {
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <Download className="h-3.5 w-3.5" />
               {t.exportBtn}
@@ -269,7 +309,7 @@ export function App() {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-700"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t.resetBtn}
@@ -280,7 +320,7 @@ export function App() {
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         {bannerError && (
-          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
             {bannerError}
           </div>
         )}
@@ -299,7 +339,7 @@ export function App() {
 
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   {t.expensesTitle(split.expenses.length)}
                 </h2>
 

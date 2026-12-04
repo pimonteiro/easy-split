@@ -73,21 +73,25 @@ export function FriendsPanel({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
             <Users className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900">{t.groupCurrencyTitle}</h2>
-            <p className="text-xs text-slate-500">{t.groupCurrencySubtitle}</p>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              {t.groupCurrencyTitle}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.groupCurrencySubtitle}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-medium text-slate-500">{t.currencyLabel}</span>
-          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {t.currencyLabel}
+          </span>
+          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
             {CURRENCY_PRESETS.map((preset) => (
               <button
                 key={preset}
@@ -95,8 +99,8 @@ export function FriendsPanel({
                 onClick={() => onChangeCurrency(preset)}
                 className={`rounded-md px-2 py-1 text-xs font-medium transition ${
                   currency === preset
-                    ? "bg-white text-indigo-600 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-300"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 }`}
               >
                 {preset}
@@ -108,7 +112,7 @@ export function FriendsPanel({
               maxLength={4}
               aria-label={t.currencyLabel}
               onChange={(e) => onChangeCurrency(e.target.value)}
-              className="w-10 bg-transparent px-1.5 py-1 text-center text-xs font-medium text-slate-700 focus:outline-none"
+              className="w-10 bg-transparent px-1.5 py-1 text-center text-xs font-medium text-slate-700 focus:outline-none dark:text-slate-200"
               placeholder="$"
             />
           </div>
@@ -124,7 +128,7 @@ export function FriendsPanel({
             if (error) setError(null);
           }}
           placeholder={t.addFriendPlaceholder}
-          className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-800"
         />
         <button
           type="submit"
@@ -136,26 +140,26 @@ export function FriendsPanel({
       </form>
 
       {error && (
-        <p className="mt-2 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700">
+        <p className="mt-2 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
           {error}
         </p>
       )}
 
       <div className="mt-3.5 flex flex-wrap gap-2">
         {participants.length === 0 ? (
-          <p className="text-xs text-slate-400">{t.noFriendsYet}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">{t.noFriendsYet}</p>
         ) : (
           participants.map((name) => (
             <span
               key={name}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-2 text-sm font-medium text-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               {name}
               <button
                 type="button"
                 onClick={() => handleRemove(name)}
                 aria-label={`Remove ${name}`}
-                className="rounded-full p-0.5 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
+                className="rounded-full p-0.5 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
